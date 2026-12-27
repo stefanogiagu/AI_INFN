@@ -6,7 +6,7 @@ Comandi preliminari setup macbook
 mkdir arxiv_agent && cd arxiv_agent
 python3 -m venv venv
 source venv/bin/activate
-pip install openai anthropic requests beautifulsoup4
+pip install openai anthropic requests beautifulsoup4 pydantic
 
 # esporta chiavi API 
 export OPENAI_API_KEY="la-tua-chiave-openai"
