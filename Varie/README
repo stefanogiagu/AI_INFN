@@ -1,1 +1,13 @@
-Demo files per esercizio agenticAI
+Demo files per esercizio agentic AI
+
+Comandi preliminari setup macbook
+
+# crea un ambiente virtuale e carica liberire python necessarie
+mkdir arxiv_agent && cd arxiv_agent
+python3 -m venv venv
+source venv/bin/activate
+pip install openai anthropic requests beautifulsoup4
+
+# esporta chiavi API 
+export OPENAI_API_KEY="la-tua-chiave-openai"
+export ANTHROPIC_API_KEY="la-tua-chiave-anthropic"
