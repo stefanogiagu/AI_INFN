@@ -14,10 +14,11 @@ messages = [
     {"role": "user", "content": "Controlla i nuovi articoli su arXiv hep-ex. Trova quelli che contengono 'Artificial Intelligence' nel titolo o nell'abstract. Per ognuno fornisci: Titolo, Summary (massimo 50 parole) e Link arXiv."}
 ]
 
-# 1. Prima chiamata
+# 1. Prima chiamata con Opus 5.6 e effort medium esplicito
 response = client.messages.create(
-    model="claude-opus-5-x", # Sostituire con l'ID esatto del modello
+    model="claude-opus-5-6",
     max_tokens=4096,
+    output_config={"effort": "medium"},
     tools=tools,
     messages=messages
 )
@@ -25,12 +26,12 @@ response = client.messages.create(
 # 2. Controllo se il modello vuole invocare un tool
 if response.stop_reason == "tool_use":
     messages.append({"role": "assistant", "content": response.content})
-    
+
     for block in response.content:
         if block.type == "tool_use" and block.name == "fetch_arxiv_hep_ex_new":
             print("[Agente] Eseguo scraping di arXiv...")
             tool_result = fetch_arxiv_hep_ex_new()
-            
+
             messages.append({
                 "role": "user",
                 "content": [{
@@ -42,10 +43,19 @@ if response.stop_reason == "tool_use":
 
     # 3. Seconda chiamata per la risposta finale
     final_response = client.messages.create(
-        model="claude-opus-5-x",
+        model="claude-opus-5-6",
         max_tokens=4096,
+        output_config={"effort": "medium"},
         tools=tools,
         messages=messages
     )
+
     print("\n--- RISULTATO AGENTE ANTHROPIC ---")
-    print(final_response.content[0].text)
+    for block in final_response.content:
+        if block.type == "text":
+            print(block.text)
+else:
+    print("\n--- RISULTATO AGENTE ANTHROPIC ---")
+    for block in response.content:
+        if block.type == "text":
+            print(block.text)
