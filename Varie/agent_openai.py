@@ -9,7 +9,7 @@ client = OpenAI()
 tools = [{
     "type": "function",
     "name": "fetch_arxiv_hep_ex_new",
-    "description": "Recupera la lista aggiornata dei nuovi articoli su arXiv hep-ex/new con titolo, abstract e link.",
+    "description": "Recupera la data del bollettino e la lista aggiornata dei nuovi articoli su arXiv hep-ex/new con titolo, abstract e link.",
     "parameters": {
         "type": "object",
         "properties": {},
@@ -18,7 +18,11 @@ tools = [{
 }]
 
 # 2. Stesso prompt/istruzioni dello script Anthropic
-user_prompt = "Controlla i nuovi articoli su arXiv hep-ex. Trova quelli che contengono 'Artificial Intelligence' nel titolo o nell'abstract. Per ognuno fornisci: Titolo, Summary (massimo 50 parole) e Link arXiv."
+user_prompt = (
+    "Controlla i nuovi articoli su arXiv hep-ex. Riporta innanzitutto la data del bollettino. "
+    "Poi trova quelli che contengono 'Artificial Intelligence' nel titolo o nell'abstract. "
+    "Per ognuno fornisci: Titolo, Summary (massimo 50 parole) e Link arXiv."
+)
 
 # 3. Prima chiamata: il modello decide se invocare il tool con reasoning medium
 response = client.responses.create(

@@ -6,12 +6,20 @@ def fetch_arxiv_hep_ex_new() -> str:
     """Scarica e parsa le nuove sottomissioni da arXiv hep-ex/new."""
     url = "https://arxiv.org/list/hep-ex/new"
     headers = {'User-Agent': 'Mozilla/5.0 (PhysicsResearchAgent/1.0)'}
-    response = requests.get(url, headers=headers)
+    response = requests.get(url, headers=headers, timeout=15)
     response.raise_for_status()
     
     soup = BeautifulSoup(response.text, 'html.parser')
+
+    # Estrae la data del bollettino dal tag <h3>
+    date_header = soup.find('h3', string=lambda t: t and 'Showing new listings for' in t)
+    bulletin_date = (
+        date_header.text.replace('Showing new listings for', '').strip()
+        if date_header else "Data non disponibile"
+    )
+
     articles = []
-    
+
     # arXiv struttura la lista in coppie <dt> (metadati/link) e <dd> (titolo/abstract)
     dts = soup.find_all('dt')
     dds = soup.find_all('dd')
@@ -37,5 +45,10 @@ def fetch_arxiv_hep_ex_new() -> str:
             "abstract": abstract,
             "link": link
         })
+
+    result = {
+        "bulletin_date": bulletin_date,
+        "articles": articles
+    }   
         
-    return json.dumps(articles, ensure_ascii=False)
+    return json.dumps(result, ensure_ascii=False)
